@@ -55,23 +55,16 @@ onBeforeMount(() => {
       false,
       props.userObject
     );
-    configCatClient.on("configChanged", configChangedHandler);
   }
   // Otherwise take the async path to get the feature flag value.
   else {
     configCatClient
       .getValueAsync(props.featureKey, false, props.userObject)
       .then((value) => {
-        const configChangedHandlerResult = configChangedHandler;
-
-        if (!configChangedHandlerResult) {
-          return;
-        }
-
         isFeatureFlagEnabled.value = value;
-        configCatClient.on("configChanged", configChangedHandlerResult);
       });
   }
+  configCatClient.on("configChanged", configChangedHandler);
 });
 
 onUnmounted(() => {
