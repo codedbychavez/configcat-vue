@@ -19,22 +19,28 @@
       }
     }
   },
-  "version": "2.6.7",
+  "version": "2.7.0",
   "keywords": [
+    "vue",
+    "flag",
+    "config",
     "configcat",
     "ConfigCat",
+    "feature-flag",
+    "feature flag",
     "configcat vue",
-    "configcat vue3",
     "feature-flags",
     "feature flags",
     "feature-toggle",
     "feature toggle",
-    "feature-management",
-    "feature management",
-    "feature-flag",
-    "feature flag",
+    "configcat vue3",
+    "ConfigCat vue SDK",
     "feature flags vue",
     "vue3 feature flags",
+    "feature-management",
+    "feature management",
+    "feature flags in vue",
+    "feature toggle in vue",
     "vite-plugin-vue-configcat"
   ],
   "author": "Chavez Harris",
@@ -52,16 +58,17 @@
   "devDependencies": {
     "@types/node": "^24.9.2",
     "@vitejs/plugin-vue": "^6.0.1",
+    "@vue/language-core": "^3.4.4",
     "@vue/test-utils": "^2.4.6",
-    "happy-dom": "^20.0.10",
+    "happy-dom": "^21.0.4",
     "typescript": "^5.9.3",
     "vite": "^7.1.12",
-    "vite-plugin-dts": "^4.5.4",
+    "vite-plugin-dts": "^5.1.2",
     "vitest": "^4.0.4",
     "vue-tsc": "^3.1.2"
   },
   "dependencies": {
-    "@configcat/sdk": "^1.0.2"
+    "@configcat/sdk": "^1.1.0"
   },
   "repository": "github:codedbychavez/configcat-vue"
 }

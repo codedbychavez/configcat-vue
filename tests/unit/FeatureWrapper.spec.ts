@@ -1,10 +1,11 @@
-import { mount } from "@vue/test-utils";
-import { test, expect } from "vitest";
+import { mount, flushPromises } from "@vue/test-utils";
+import { test, expect, vi } from "vitest";
 
 // Mock Component
 import {
   FeatureWrapper,
   OverrideBehaviour,
+  User,
   createFlagOverridesFromMap,
 } from "../../src";
 import ConfigCatPlugin, {
@@ -141,7 +142,7 @@ test("The FeatureWrapper component should throw an exception when the plugin is 
     }
   } catch (error) {
     // Check if the error thrown contains the expected text
-    expect(error.message).toContain("ConfigCatPlugin was not installed.");
+    expect((error as Error).message).toContain("ConfigCatPlugin was not installed.");
   }
 });
 
@@ -278,7 +279,8 @@ test("The FeatureWrapper should transition from default to else", async () => {
     expect(wrapper.html()).toContain("<div>the new feature</div>");
 
     // Simulate config change, with the feature flag value set to false
-    await clientMock.changeValue(false);
+    clientMock.changeValue(false);
+    await flushPromises();
 
     // The else slot should be displayed
     expect(wrapper.html()).toContain("<div>feature is not enabled</div>");
@@ -314,10 +316,55 @@ test("The FeatureWrapper should transition from else to default", async () => {
     expect(wrapper.html()).toContain("<div>feature is not enabled</div>");
 
     // Simulate config change, with the feature flag value set to true
-    await clientMock.changeValue(true);
+    clientMock.changeValue(true);
+    await flushPromises();
 
     // The default slot should be displayed
     expect(wrapper.html()).toContain("<div>the new feature</div>");
+  } finally {
+    wrapper.unmount();
+  }
+});
+
+test("The FeatureWrapper should re-evaluate the flag when the userObject prop changes", async () => {
+  const featureFlagKey = "isFeatureFlagEnabled";
+
+  const clientMock = new SimpleValueConfigCatClientMock(featureFlagKey);
+  await clientMock.setReady(false);
+
+  // The mock ignores the user, so make it return true only for "user-b".
+  vi.spyOn(clientMock, "getValueAsync").mockImplementation(
+    async (_key, _defaultValue, user) => (user?.identifier === "user-b") as any
+  );
+
+  const wrapper = mount(FeatureWrapper, {
+    global: {
+      provide: {
+        configCatClient: clientMock,
+      },
+    },
+    props: {
+      featureKey: featureFlagKey,
+      userObject: new User("user-a"),
+    },
+    slots: {
+      default: "<div>the new feature</div>",
+      else: "<div>feature is not enabled</div>",
+      loading: "<div>component is loading</div>",
+    },
+  });
+
+  try {
+    // The else slot should be displayed for "user-a"
+    expect(wrapper.html()).toContain("<div>feature is not enabled</div>");
+
+    // Swap the user
+    await wrapper.setProps({ userObject: new User("user-b") });
+    await flushPromises();
+
+    // The default slot should be displayed for "user-b"
+    expect(wrapper.html()).toContain("<div>the new feature</div>");
+    expect(wrapper.emitted().flagValueChanged).toEqual([[true]]);
   } finally {
     wrapper.unmount();
   }

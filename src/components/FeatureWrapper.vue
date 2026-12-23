@@ -7,7 +7,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onBeforeMount, onUnmounted, inject, type Ref } from "vue";
+import { ref, onBeforeMount, onUnmounted, inject, watch, type Ref } from "vue";
 import {
   ClientCacheState,
   type IConfigCatClient,
@@ -55,24 +55,33 @@ onBeforeMount(() => {
       false,
       props.userObject
     );
-    configCatClient.on("configChanged", configChangedHandler);
   }
   // Otherwise take the async path to get the feature flag value.
   else {
     configCatClient
       .getValueAsync(props.featureKey, false, props.userObject)
       .then((value) => {
-        const configChangedHandlerResult = configChangedHandler;
-
-        if (!configChangedHandlerResult) {
-          return;
-        }
-
         isFeatureFlagEnabled.value = value;
-        configCatClient.on("configChanged", configChangedHandlerResult);
       });
   }
+  configCatClient.on("configChanged", configChangedHandler);
 });
+
+// Re-evaluate the feature flag when the `featureKey` or `userObject` prop changes
+// (e.g. after the user logs in).
+watch(
+  () => [props.featureKey, props.userObject],
+  () => {
+    configCatClient
+      .getValueAsync(props.featureKey, false, props.userObject)
+      .then((value) => {
+        if (isFeatureFlagEnabled.value !== value) {
+          isFeatureFlagEnabled.value = value;
+          emits("flagValueChanged", value);
+        }
+      });
+  }
+);
 
 onUnmounted(() => {
   configCatClient.off("configChanged", configChangedHandler);

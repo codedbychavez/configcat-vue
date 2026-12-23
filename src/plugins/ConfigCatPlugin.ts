@@ -43,7 +43,7 @@ export default {
 
     const originalAppUnmount = app.unmount;
     app.unmount = function () {
-      originalAppUnmount.apply(arguments);
+      originalAppUnmount.call(this);
       configCatClient.dispose();
     };
   },
