@@ -7,12 +7,9 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onBeforeMount, onUnmounted, inject, watch, type Ref } from "vue";
-import {
-  ClientCacheState,
-  type IConfigCatClient,
-  type IUser,
-} from "@configcat/sdk";
+import { ref, onBeforeMount, onUnmounted, watch, type Ref } from "vue";
+import { ClientCacheState, type IUser } from "@configcat/sdk";
+import useConfigCatClient from "../composables/useConfigCatClient";
 
 const emits = defineEmits<{
   (e: "flagValueChanged", newValue: boolean): void;
@@ -25,11 +22,7 @@ const props = defineProps<{
 
 const isFeatureFlagEnabled: Ref<null | boolean> = ref(null);
 
-const configCatClient =
-  inject<IConfigCatClient>("configCatClient") ??
-  (() => {
-    throw new Error("ConfigCatPlugin was not installed.");
-  })();
+const configCatClient = useConfigCatClient();
 
 const configChangedHandler = () => {
   const snapshot = configCatClient.snapshot();

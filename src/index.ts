@@ -5,6 +5,10 @@ export {
 
 export { default as FeatureWrapper } from './components/FeatureWrapper.vue';
 
+export { default as useConfigCatClient } from './composables/useConfigCatClient';
+
+export { default as useFeatureFlag } from './composables/useFeatureFlag';
+
 /* Public type re-exports from @configcat/sdk */
 
 // These exports should be kept in sync with the exports listed in the `src/index/browser.ts` module
