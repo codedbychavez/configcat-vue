@@ -1,19 +1,27 @@
 <script setup lang="ts">
-import { FeatureWrapper, User } from 'configcat-vue';
+import BooleanSettingExample from './BooleanSettingExample.vue';
+import TextSettingExample from './TextSettingExample.vue';
+import WholeNumberSettingExample from './WholeNumberSettingExample.vue';
+import DecimalNumberSettingExample from './DecimalNumberSettingExample.vue';
 
-const appUser = new User("user-identifier");
 </script>
 
 <template>
-  <FeatureWrapper feature-key="myFeature" :user-object="appUser">
-      <p>My Feature</p>
-    <template #else>
-      <p>This feature is unavailable</p>
-    </template>
-    <template #loading>
-      <p>Loading...</p>
-    </template>
-  </FeatureWrapper>
+  <!-- Boolean setting example -->
+  <h2>Boolean setting example</h2>
+  <BooleanSettingExample />
+
+  <!-- Text setting example -->
+  <h2>Text setting example</h2>
+  <TextSettingExample />
+
+  <!-- Whole number setting example -->
+  <h2>Whole Number setting example</h2>
+  <WholeNumberSettingExample />
+
+  <!-- Decimal number setting example -->
+  <h2>Decimal Number setting example</h2>
+  <DecimalNumberSettingExample />
 </template>
 
 <style scoped></style>

@@ -1,5 +1,7 @@
 export { default as ConfigCatPlugin, type PluginOptions as ConfigCatPluginOptions } from './plugins/ConfigCatPlugin';
 export { default as FeatureWrapper } from './components/FeatureWrapper.vue';
+export { default as useConfigCatClient } from './composables/useConfigCatClient';
+export { default as useFeatureFlag } from './composables/useFeatureFlag';
 export { createConsoleLogger, createFlagOverridesFromMap, createFlagOverridesFromQueryParams } from '@configcat/sdk';
 export type { IQueryStringProvider } from '@configcat/sdk';
 export { LocalStorageConfigCache } from '@configcat/sdk';
